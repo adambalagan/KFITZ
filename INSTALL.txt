@@ -1,0 +1,25 @@
+KFITZ - mono bass synth for garage and house
+
+WINDOWS
+1. Copy KFITZ.vst3 to  C:\Program Files\Common Files\VST3
+2. In Ableton: Options > Preferences > Plug-Ins, switch on "Use VST3 Plug-In System Folders", then Rescan.
+
+MAC
+1. Copy KFITZ.vst3 to  /Library/Audio/Plug-Ins/VST3
+   (optional) copy KFITZ.component to  /Library/Audio/Plug-Ins/Components
+2. The plugin isn't signed with a paid Apple account, so macOS blocks it at first. Open Terminal and run:
+   sudo xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/VST3/KFITZ.vst3
+   (and the same with /Library/Audio/Plug-Ins/Components/KFITZ.component if you copied it)
+3. In Ableton: Settings > Plug-Ins, switch on "Use VST3 Plug-In System Folders", then Rescan.
+
+PLAYING
+- Put it on a MIDI track. It plays one note at a time. Overlap two notes to glide; Playing > Glide on > Every note glides on every note.
+- Lately bass gets harder and brighter as you turn up Sound > Bright. Rubber sounds an octave below the key you play.
+- Every note comes out at the same volume. Turn up Playing > Velocity if you want hard and soft notes.
+- Ctrl-click (Windows) or Cmd-click (Mac) a control to lock it. Patches and Reset leave locked controls alone.
+- Scroll over a knob, box, button row, graph or the patch name to change it. Shift + scroll on a graph changes the second setting.
+- Sound: in FM, the filled numbers are the operators you hear and the outlined ones shape them. Bright turns all the shaping up or down.
+- Tone: drag a square up for more, sideways for where. Only what is added gets saturated.
+- Compressor: Low, Mid and High set how tightly each band is held. Drag the lines to move the bands.
+- Filter > High pass > Linear phase keeps the bass in step with a separate sub. It adds about 45 ms of delay, which Ableton
+  lines up on playback. You will feel it when playing live, so use Normal or Off while recording. Patches never change the high pass.

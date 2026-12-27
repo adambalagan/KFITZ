@@ -1,0 +1,39 @@
+name: Build KFITZ
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15-intel, name: Mac }   # builds for Apple Silicon and Intel; the Apple Silicon machines are often full
+          - { os: windows-latest, name: Windows }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v6
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DKFITZ_TESTS=ON
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+      - name: Test the sound, the window and the finished plugin
+        run: |
+          PLUG="$(pwd)/$(find build/KFITZ_artefacts -name KFITZ.vst3 | head -1)"
+          TEST="$(find build/kfitztest_artefacts -type f \( -name kfitztest -o -name kfitztest.exe \) | head -1)"
+          if [ "$RUNNER_OS" = Windows ]; then PLUG="$(cygpath -w "$PLUG")"; fi
+          "$TEST" "$PLUG"
+      - name: Package
+        run: |
+          mkdir -p pack/KFITZ && cp INSTALL.txt pack/KFITZ/
+          cp -R "$(find build/KFITZ_artefacts -name KFITZ.vst3 | head -1)" pack/KFITZ/
+          if [ "$RUNNER_OS" = macOS ]; then
+            cp -R "$(find build/KFITZ_artefacts -name KFITZ.component | head -1)" pack/KFITZ/
+            lipo -archs pack/KFITZ/KFITZ.vst3/Contents/MacOS/KFITZ
+            lipo -archs pack/KFITZ/KFITZ.component/Contents/MacOS/KFITZ
+            codesign --force --deep -s - pack/KFITZ/KFITZ.vst3 pack/KFITZ/KFITZ.component
+            ditto -c -k --keepParent pack/KFITZ KFITZ-Mac.zip
+          else
+            7z a KFITZ-Windows.zip ./pack/KFITZ
+          fi
+      - uses: actions/upload-artifact@v6
+        with: { name: "KFITZ-${{ matrix.name }}", path: "KFITZ-*.zip", if-no-files-found: error }
